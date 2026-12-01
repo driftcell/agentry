@@ -1,4 +1,11 @@
 import { KeyRound, RefreshCw, ShieldOff } from "lucide-react";
+import {
+  DataTable,
+  DataTableBody,
+  DataTableHead,
+  DataTableHeaderCell,
+} from "@/components/DataTable";
+import { PanelStack } from "@/components/Panel";
 import { EmptyPanel, ErrorPanel, ForbiddenPanel, LoadingPanel } from "@/components/StateViews";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -30,7 +37,7 @@ function ApiKeysContent() {
   }
 
   return (
-    <div className="space-y-4">
+    <PanelStack>
       <div className="flex flex-wrap items-center justify-between gap-3 border border-hairline bg-surface px-4 py-3">
         <div className="flex flex-wrap items-center gap-2">
           <Combobox
@@ -97,19 +104,16 @@ function ApiKeysContent() {
       ) : state.keys.length === 0 ? (
         <EmptyPanel title={`项目 ${meta.effectiveKeySlug} 暂无绑定密钥`} />
       ) : (
-        <div className="overflow-x-auto border border-hairline bg-surface">
-          <table className="w-full text-xs">
-            <thead>
-              <tr className="border-b border-hairline bg-subtle/60 text-left text-[11px] text-ink-muted">
-                <th className="px-3 py-2 font-medium">名称</th>
-                <th className="px-3 py-2 font-medium">所属用户</th>
-                <th className="px-3 py-2 font-medium">权限</th>
-                <th className="px-3 py-2 font-medium">状态</th>
-                <th className="px-3 py-2 font-medium">最近使用</th>
-                <th className="px-3 py-2 text-right font-medium">操作</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-hairline">
+        <DataTable>
+          <DataTableHead>
+            <DataTableHeaderCell>名称</DataTableHeaderCell>
+            <DataTableHeaderCell>所属用户</DataTableHeaderCell>
+            <DataTableHeaderCell>权限</DataTableHeaderCell>
+            <DataTableHeaderCell>状态</DataTableHeaderCell>
+            <DataTableHeaderCell>最近使用</DataTableHeaderCell>
+            <DataTableHeaderCell align="right">操作</DataTableHeaderCell>
+          </DataTableHead>
+          <DataTableBody>
               {state.keys.map((key) => {
                 const isExpired =
                   Boolean(key.expires_at) &&
@@ -168,15 +172,14 @@ function ApiKeysContent() {
                   </tr>
                 );
               })}
-            </tbody>
-          </table>
-        </div>
+          </DataTableBody>
+        </DataTable>
       )}
 
       <IssueKeyDialog />
       <IssuedKeyDialog />
       <RevokeKeyDialog />
-    </div>
+    </PanelStack>
   );
 }
 

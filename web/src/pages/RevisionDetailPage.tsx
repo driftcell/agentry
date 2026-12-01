@@ -1,3 +1,4 @@
+import { PageShell } from "@/components/PageShell";
 import { EmptyPanel, ErrorPanel, LoadingPanel } from "@/components/StateViews";
 import { RevisionConfirmDialogs } from "./revision/RevisionConfirmDialogs";
 import { RevisionHeader } from "./revision/RevisionHeader";
@@ -27,12 +28,12 @@ function RevisionShell() {
   }
 
   return (
-    <div className="space-y-4">
+    <PageShell>
       <RevisionHeader />
       <RevisionSummary />
       <RevisionStudio />
       <RevisionConfirmDialogs />
-    </div>
+    </PageShell>
   );
 }
 

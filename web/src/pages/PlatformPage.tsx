@@ -1,5 +1,6 @@
 import { Folder, KeyRound, Plug, Users } from "lucide-react";
 import { FadeTransition } from "@/components/FadeTransition";
+import { PageHeader, PageShell, PageTitle } from "@/components/PageShell";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ApiKeysPanel } from "./platform/ApiKeysPanel";
 import { ClientSetupPanel } from "./platform/ClientSetupPanel";
@@ -12,10 +13,10 @@ function PlatformShell() {
   const { state, actions, meta } = usePlatform();
 
   return (
-    <div className="space-y-5">
-      <div className="flex min-h-11 flex-wrap items-center justify-between gap-3 border-b border-hairline pb-3">
-        <h1 className="text-base font-semibold tracking-tight text-ink">平台管理</h1>
-      </div>
+    <PageShell>
+      <PageHeader>
+        <PageTitle>平台管理</PageTitle>
+      </PageHeader>
 
       <Tabs value={state.tab} onValueChange={(value) => actions.setTab(value as PlatformTab)}>
         <TabsList variant="line">
@@ -37,19 +38,19 @@ function PlatformShell() {
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="projects" className="space-y-3">
+        <TabsContent value="projects">
           <FadeTransition>
             <ProjectsPanel />
           </FadeTransition>
         </TabsContent>
 
-        <TabsContent value="keys" className="space-y-4">
+        <TabsContent value="keys">
           <FadeTransition>
             <ApiKeysPanel />
           </FadeTransition>
         </TabsContent>
 
-        <TabsContent value="users" className="space-y-4">
+        <TabsContent value="users">
           <FadeTransition>
             <UsersPanel />
           </FadeTransition>
@@ -61,7 +62,7 @@ function PlatformShell() {
           </FadeTransition>
         </TabsContent>
       </Tabs>
-    </div>
+    </PageShell>
   );
 }
 

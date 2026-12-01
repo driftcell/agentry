@@ -1,6 +1,13 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import { CopyableHash } from "@/components/CopyableHash";
+import {
+  DataTable,
+  DataTableBody,
+  DataTableHead,
+  DataTableHeaderCell,
+} from "@/components/DataTable";
+import { PanelStack, PanelToolbar } from "@/components/Panel";
 import { EmptyPanel } from "@/components/StateViews";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -15,31 +22,28 @@ export function ProjectsPanel() {
   const [createOpen, setCreateOpen] = useState(false);
 
   return (
-    <div className="space-y-3">
+    <PanelStack>
       {meta.canApprove ? (
-        <div className="flex justify-end">
+        <PanelToolbar>
           <Button size="sm" onClick={() => setCreateOpen(true)}>
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             <span>新建项目</span>
           </Button>
-        </div>
+        </PanelToolbar>
       ) : null}
 
       {meta.projects.length === 0 ? (
         <EmptyPanel title="暂无项目" />
       ) : (
-        <div className="overflow-x-auto border border-hairline bg-surface">
-          <table className="w-full text-xs">
-            <thead>
-              <tr className="border-b border-hairline bg-subtle/60 text-left text-[11px] text-ink-muted">
-                <th className="px-3 py-2 font-medium">项目标识</th>
-                <th className="px-3 py-2 font-medium">名称</th>
-                <th className="px-3 py-2 font-medium">当前版本</th>
-                <th className="px-3 py-2 text-right font-medium">Token 预算</th>
-                <th className="px-3 py-2 text-right font-medium">操作</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-hairline">
+        <DataTable>
+          <DataTableHead>
+            <DataTableHeaderCell>项目标识</DataTableHeaderCell>
+            <DataTableHeaderCell>名称</DataTableHeaderCell>
+            <DataTableHeaderCell>当前版本</DataTableHeaderCell>
+            <DataTableHeaderCell align="right">Token 预算</DataTableHeaderCell>
+            <DataTableHeaderCell align="right">操作</DataTableHeaderCell>
+          </DataTableHead>
+          <DataTableBody>
               {meta.projects.map((project) => (
                 <tr key={project.id} className="hover:bg-subtle/40">
                   <td className="px-3 py-2.5 font-mono font-semibold text-ink">
@@ -91,14 +95,13 @@ export function ProjectsPanel() {
                   </td>
                 </tr>
               ))}
-            </tbody>
-          </table>
-        </div>
+          </DataTableBody>
+        </DataTable>
       )}
 
       <CreateProjectDialog open={createOpen} onOpenChange={setCreateOpen} />
       <EditProjectDialog />
       <DeleteProjectDialog />
-    </div>
+    </PanelStack>
   );
 }

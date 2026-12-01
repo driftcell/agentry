@@ -1,6 +1,13 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { UserPlus } from "lucide-react";
+import {
+  DataTable,
+  DataTableBody,
+  DataTableHead,
+  DataTableHeaderCell,
+} from "@/components/DataTable";
+import { PanelStack, PanelToolbar } from "@/components/Panel";
 import { ErrorPanel, LoadingPanel } from "@/components/StateViews";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -30,14 +37,14 @@ export function UsersPanel() {
     (currentUser?.role === "admin" && target.role !== "superadmin");
 
   return (
-    <div className="space-y-4">
+    <PanelStack>
       {meta.canPlatform ? (
-        <div className="flex justify-end">
+        <PanelToolbar>
           <Button size="sm" onClick={() => setCreateOpen(true)}>
             <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
             <span>新建用户</span>
           </Button>
-        </div>
+        </PanelToolbar>
       ) : null}
 
       {usersQuery.isLoading ? (
@@ -49,19 +56,16 @@ export function UsersPanel() {
           onRetry={() => void usersQuery.refetch()}
         />
       ) : (
-        <div className="overflow-x-auto border border-hairline bg-surface">
-          <table className="w-full text-xs">
-            <thead>
-              <tr className="border-b border-hairline bg-subtle/60 text-left text-[11px] text-ink-muted">
-                <th className="px-3 py-2 font-medium">用户名</th>
-                <th className="px-3 py-2 font-medium">显示名称</th>
-                <th className="px-3 py-2 font-medium">角色</th>
-                <th className="px-3 py-2 text-right font-medium">密钥数</th>
-                <th className="px-3 py-2 text-right font-medium">创建时间</th>
-                <th className="px-3 py-2 text-right font-medium">操作</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-hairline">
+        <DataTable>
+          <DataTableHead>
+            <DataTableHeaderCell>用户名</DataTableHeaderCell>
+            <DataTableHeaderCell>显示名称</DataTableHeaderCell>
+            <DataTableHeaderCell>角色</DataTableHeaderCell>
+            <DataTableHeaderCell align="right">密钥数</DataTableHeaderCell>
+            <DataTableHeaderCell align="right">创建时间</DataTableHeaderCell>
+            <DataTableHeaderCell align="right">操作</DataTableHeaderCell>
+          </DataTableHead>
+          <DataTableBody>
               {(usersQuery.data?.users ?? []).map((user) => (
                 <tr key={user.id} className="hover:bg-subtle/40">
                   <td className="px-3 py-2.5 font-mono font-semibold text-ink">
@@ -106,9 +110,8 @@ export function UsersPanel() {
                   </td>
                 </tr>
               ))}
-            </tbody>
-          </table>
-        </div>
+          </DataTableBody>
+        </DataTable>
       )}
 
       <CreateUserDialog open={createOpen} onOpenChange={setCreateOpen} />
@@ -119,6 +122,6 @@ export function UsersPanel() {
           onClose={() => setManageTarget(null)}
         />
       ) : null}
-    </div>
+    </PanelStack>
   );
 }

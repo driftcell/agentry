@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { AlertTriangle, ArrowLeft, RefreshCw } from "lucide-react";
 import { CopyableHash } from "@/components/CopyableHash";
+import { PageHeader, PageHeaderActions } from "@/components/PageShell";
 import { StatusBadge } from "@/components/StatusBadge";
 import { TokenDelta } from "@/components/TokenDelta";
 import { Button } from "@/components/ui/button";
@@ -16,7 +17,7 @@ export function RevisionHeader() {
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3">
+      <PageHeader>
         <div className="flex flex-wrap items-center gap-2.5">
           <Link
             to="/review"
@@ -36,7 +37,7 @@ export function RevisionHeader() {
           />
         </div>
 
-        <div className="flex items-center gap-2">
+        <PageHeaderActions>
           <TokenDelta added={revision.token_added} removed={revision.token_removed} />
           <span className="mono-num text-xs text-ink-muted">
             {revision.file_count} 个文件 · {formatTokens(revision.total_tokens)} tok
@@ -53,8 +54,8 @@ export function RevisionHeader() {
             />
             <span>刷新</span>
           </Button>
-        </div>
-      </div>
+        </PageHeaderActions>
+      </PageHeader>
 
       {detail.stale &&
       revision.status !== "active" &&

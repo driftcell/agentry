@@ -1,6 +1,12 @@
 import { CheckCircle2, History, Inbox, RefreshCw } from "lucide-react";
 import { FadeTransition } from "@/components/FadeTransition";
 import {
+  PageHeader,
+  PageHeaderActions,
+  PageShell,
+  PageTitle,
+} from "@/components/PageShell";
+import {
   EmptyPanel,
   ErrorPanel,
   ForbiddenPanel,
@@ -31,11 +37,11 @@ function ReviewQueueShell() {
   const { state, actions, meta } = useReviewQueue();
 
   return (
-    <div className="space-y-5">
-      <div className="flex min-h-11 flex-wrap items-center justify-between gap-3 border-b border-hairline pb-3">
-        <h1 className="text-base font-semibold tracking-tight text-ink">审批队列</h1>
+    <PageShell>
+      <PageHeader>
+        <PageTitle>审批队列</PageTitle>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <PageHeaderActions>
           <Combobox
             items={meta.scopeOptions}
             value={meta.selectedScope}
@@ -79,8 +85,8 @@ function ReviewQueueShell() {
             />
             <span>刷新</span>
           </Button>
-        </div>
-      </div>
+        </PageHeaderActions>
+      </PageHeader>
 
       {!meta.canApprove ? (
         <ForbiddenPanel
@@ -125,7 +131,7 @@ function ReviewQueueShell() {
           ))}
         </ul>
       )}
-    </div>
+    </PageShell>
   );
 }
 

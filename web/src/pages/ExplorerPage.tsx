@@ -1,5 +1,11 @@
 import { Link } from "@tanstack/react-router";
 import { ExternalLink } from "lucide-react";
+import {
+  PageHeader,
+  PageHeaderActions,
+  PageShell,
+  PageTitle,
+} from "@/components/PageShell";
 import { EmptyPanel, ErrorPanel, LoadingPanel } from "@/components/StateViews";
 import { Button } from "@/components/ui/button";
 import {
@@ -25,10 +31,10 @@ function ExplorerShell() {
   const activeRevision = meta.activeRevision;
 
   return (
-    <div className="space-y-4">
-      <div className="flex min-h-11 flex-wrap items-center justify-between gap-3 border-b border-hairline pb-3">
+    <PageShell>
+      <PageHeader>
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-base font-semibold tracking-tight text-ink">工作区</h1>
+          <PageTitle>工作区</PageTitle>
           {activeRevision ? (
             <span className="text-xs text-ink-secondary truncate max-w-xl">
               {firstLine(activeRevision.commit_message)}
@@ -36,7 +42,7 @@ function ExplorerShell() {
           ) : null}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <PageHeaderActions>
           <Combobox
             items={meta.projectOptions}
             value={meta.activeProjectOption}
@@ -90,8 +96,8 @@ function ExplorerShell() {
               <ExternalLink className="h-3 w-3 text-ink-muted" aria-hidden="true" />
             </Link>
           ) : null}
-        </div>
-      </div>
+        </PageHeaderActions>
+      </PageHeader>
 
       {meta.workspaceLoading ? (
         <LoadingPanel label="正在加载文件…" />
@@ -118,7 +124,7 @@ function ExplorerShell() {
           ) : null}
         </>
       )}
-    </div>
+    </PageShell>
   );
 }
 

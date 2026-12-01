@@ -3,6 +3,12 @@ import { Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowUpRight, RefreshCw } from "lucide-react";
 import { FadeTransition } from "@/components/FadeTransition";
+import {
+  PageHeader,
+  PageHeaderActions,
+  PageShell,
+  PageTitle,
+} from "@/components/PageShell";
 import { StatusBadge } from "@/components/StatusBadge";
 import { EmptyPanel, ErrorPanel, LoadingPanel } from "@/components/StateViews";
 import { TokenDelta } from "@/components/TokenDelta";
@@ -60,11 +66,11 @@ export function DashboardPage() {
   };
 
   return (
-    <div className="space-y-5">
-      <div className="flex min-h-11 flex-wrap items-center justify-between gap-3 border-b border-hairline pb-3">
-        <h1 className="text-base font-semibold tracking-tight text-ink">概览</h1>
+    <PageShell>
+      <PageHeader>
+        <PageTitle>概览</PageTitle>
 
-        <div className="flex items-center gap-2">
+        <PageHeaderActions>
           <Combobox
             items={scopeOptions}
             value={selectedScope}
@@ -109,8 +115,8 @@ export function DashboardPage() {
             />
             <span>刷新</span>
           </Button>
-        </div>
-      </div>
+        </PageHeaderActions>
+      </PageHeader>
 
       <FadeTransition key={scopeSlug || "__all__"}>
         {query.isLoading ? (
@@ -402,6 +408,6 @@ export function DashboardPage() {
         </>
         ) : null}
       </FadeTransition>
-    </div>
+    </PageShell>
   );
 }
