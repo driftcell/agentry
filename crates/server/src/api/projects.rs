@@ -95,6 +95,73 @@ pub(super) async fn create_project(
     })))
 }
 
+#[derive(Debug, Deserialize)]
+pub(super) struct UpdateProjectInput {
+    name: String,
+    #[serde(default)]
+    description: String,
+    token_budget: i64,
+}
+
+pub(super) async fn update_project(
+    user: WebUser,
+    State(state): State<AppState>,
+    Path(slug): Path<String>,
+    Json(input): Json<UpdateProjectInput>,
+) -> Result<Json<Value>> {
+    if !user.is_admin() {
+        return Err(AppError::forbidden(
+            "FORBIDDEN",
+            "project editing requires an admin user",
+        ));
+    }
+    let name = input.name.trim();
+    if name.is_empty() {
+        return Err(AppError::bad_request(
+            "INVALID_ARGUMENT",
+            "name is required",
+        ));
+    }
+    if input.token_budget <= 0 {
+        return Err(AppError::bad_request(
+            "INVALID_ARGUMENT",
+            "token_budget must be positive",
+        ));
+    }
+
+    let project = sqlx::query_as::<_, Project>(
+        r#"
+        UPDATE projects
+        SET name = $2, description = $3, token_budget = $4, updated_at = now()
+        WHERE slug = $1 AND deleted_at IS NULL
+        RETURNING id, slug, name, description, token_budget, active_revision_id
+        "#,
+    )
+    .bind(&slug)
+    .bind(name)
+    .bind(input.description.trim())
+    .bind(input.token_budget)
+    .fetch_optional(&state.db)
+    .await?
+    .ok_or_else(|| AppError::not_found("PROJECT_NOT_FOUND", "project not found"))?;
+
+    insert_web_audit(
+        &state,
+        Some(project.id),
+        None,
+        &user,
+        "update_project",
+        json!({
+            "slug": &project.slug,
+            "name": &project.name,
+            "description": &project.description,
+            "token_budget": project.token_budget,
+        }),
+    )
+    .await;
+    Ok(Json(json!({"project": project})))
+}
+
 pub(super) async fn delete_project(
     user: WebUser,
     State(state): State<AppState>,

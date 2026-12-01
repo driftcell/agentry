@@ -1,42 +1,44 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { UserPlus } from "lucide-react";
-import { ErrorPanel, ForbiddenPanel, LoadingPanel } from "@/components/StateViews";
+import { ErrorPanel, LoadingPanel } from "@/components/StateViews";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
+import { useAuth } from "@/lib/auth-context";
 import { formatRelativeTime, formatTimestamp, formatTokens } from "@/lib/format";
+import type { UserRow } from "@/lib/types";
 import { CreateUserDialog } from "./CreateUserDialog";
+import { ManageUserDialog } from "./ManageUserDialog";
 import { usePlatform } from "./PlatformProvider";
 import { roleLabel } from "./types";
 
 export function UsersPanel() {
   const { meta } = usePlatform();
+  const { user: currentUser } = useAuth();
   const [createOpen, setCreateOpen] = useState(false);
+  const [manageTarget, setManageTarget] = useState<UserRow | null>(null);
 
   const usersQuery = useQuery({
     queryKey: ["users"],
     queryFn: () => api.listUsers(),
-    enabled: meta.canPlatform,
   });
 
-  if (!meta.canPlatform) {
-    return (
-      <ForbiddenPanel
-        title="需要超级管理员权限"
-        description="仅超级管理员可以查看或创建用户。"
-      />
-    );
-  }
+  const canManage = (target: UserRow) =>
+    currentUser?.id === target.id ||
+    (meta.canPlatform && currentUser?.id !== target.id) ||
+    (currentUser?.role === "admin" && target.role !== "superadmin");
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-end">
-        <Button size="sm" onClick={() => setCreateOpen(true)}>
-          <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>新建用户</span>
-        </Button>
-      </div>
+      {meta.canPlatform ? (
+        <div className="flex justify-end">
+          <Button size="sm" onClick={() => setCreateOpen(true)}>
+            <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>新建用户</span>
+          </Button>
+        </div>
+      ) : null}
 
       {usersQuery.isLoading ? (
         <LoadingPanel label="加载中…" />
@@ -56,6 +58,7 @@ export function UsersPanel() {
                 <th className="px-3 py-2 font-medium">角色</th>
                 <th className="px-3 py-2 text-right font-medium">密钥数</th>
                 <th className="px-3 py-2 text-right font-medium">创建时间</th>
+                <th className="px-3 py-2 text-right font-medium">操作</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-hairline">
@@ -89,6 +92,18 @@ export function UsersPanel() {
                   >
                     {formatRelativeTime(user.created_at)}
                   </td>
+                  <td className="px-3 py-2.5 text-right">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="xs"
+                      disabled={!canManage(user)}
+                      onClick={() => setManageTarget(user)}
+                      aria-label={`管理用户 ${user.username}`}
+                    >
+                      管理
+                    </Button>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -97,6 +112,13 @@ export function UsersPanel() {
       )}
 
       <CreateUserDialog open={createOpen} onOpenChange={setCreateOpen} />
+      {manageTarget ? (
+        <ManageUserDialog
+          key={manageTarget.id}
+          target={manageTarget}
+          onClose={() => setManageTarget(null)}
+        />
+      ) : null}
     </div>
   );
 }

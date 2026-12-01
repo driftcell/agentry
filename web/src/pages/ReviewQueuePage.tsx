@@ -32,7 +32,7 @@ function ReviewQueueShell() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-3">
+      <div className="flex min-h-11 flex-wrap items-center justify-between gap-3 border-b border-hairline pb-3">
         <h1 className="text-base font-semibold tracking-tight text-ink">审批队列</h1>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -90,7 +90,7 @@ function ReviewQueueShell() {
       ) : null}
 
       <Tabs value={state.tab} onValueChange={(value) => actions.setTab(value as QueueFilter)}>
-        <TabsList>
+        <TabsList variant="line">
           <TabsTrigger value="queue">
             <Inbox aria-hidden="true" />
             待处理

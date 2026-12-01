@@ -13,12 +13,12 @@ function PlatformShell() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-3">
+      <div className="flex min-h-11 flex-wrap items-center justify-between gap-3 border-b border-hairline pb-3">
         <h1 className="text-base font-semibold tracking-tight text-ink">平台管理</h1>
       </div>
 
       <Tabs value={state.tab} onValueChange={(value) => actions.setTab(value as PlatformTab)}>
-        <TabsList>
+        <TabsList variant="line">
           <TabsTrigger value="projects">
             <Folder aria-hidden="true" />
             项目 ({meta.projects.length})

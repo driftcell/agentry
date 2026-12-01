@@ -3,14 +3,6 @@ import { useQuery } from "@tanstack/react-query";
 import { Activity, FolderTree, GitPullRequest, LogOut, Settings2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Combobox,
-  ComboboxContent,
-  ComboboxItem,
-  ComboboxList,
-  ComboboxTrigger,
-  ComboboxValue,
-} from "@/components/ui/combobox";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import type { UserRole } from "@/lib/types";
@@ -28,7 +20,7 @@ function roleLabel(role: UserRole): string {
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const { user, projects, selectedProjectSlug, setSelectedProjectSlug, logout } = useAuth();
+  const { user, logout } = useAuth();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
 
   const dashboardQuery = useQuery({
@@ -39,10 +31,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   });
 
   const pendingCount = dashboardQuery.data?.metrics.pending_reviews ?? 0;
-
-  const projectOptions = projects.map((p) => ({ value: p.slug, label: p.slug }));
-  const selectedProjectOption =
-    projectOptions.find((p) => p.value === selectedProjectSlug) ?? null;
 
   const navItems = [
     {
@@ -125,42 +113,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="flex items-center gap-2.5">
-            {projects.length > 0 ? (
-              <Combobox
-                items={projectOptions}
-                value={selectedProjectOption}
-                onValueChange={(next) => {
-                  if (next) setSelectedProjectSlug(next.value);
-                }}
-                itemToStringLabel={(item) => item.label}
-                itemToStringValue={(item) => item.value}
-                isItemEqualToValue={(item, current) => item.value === current.value}
-              >
-                <ComboboxTrigger
-                  id="global-project-select"
-                  aria-label="切换当前项目"
-                  render={
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="h-7 min-w-[140px] justify-between font-mono"
-                    />
-                  }
-                >
-                  <ComboboxValue />
-                </ComboboxTrigger>
-                <ComboboxContent>
-                  <ComboboxList>
-                    {(item) => (
-                      <ComboboxItem key={item.value} value={item}>
-                        {item.label}
-                      </ComboboxItem>
-                    )}
-                  </ComboboxList>
-                </ComboboxContent>
-              </Combobox>
-            ) : null}
-
             {user ? (
               <div className="flex items-center gap-2 border-l border-hairline pl-2.5">
                 <span className="font-mono text-xs text-ink">{user.username}</span>

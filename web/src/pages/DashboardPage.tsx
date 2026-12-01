@@ -61,7 +61,7 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-3">
+      <div className="flex min-h-11 flex-wrap items-center justify-between gap-3 border-b border-hairline pb-3">
         <h1 className="text-base font-semibold tracking-tight text-ink">概览</h1>
 
         <div className="flex items-center gap-2">
@@ -184,13 +184,15 @@ export function DashboardPage() {
             <div className="px-4 py-3.5">
               <div className="flex items-baseline justify-between gap-2">
                 <span className="text-xs text-ink-muted">待审批</span>
-                <Link
-                  to="/review"
-                  className="inline-flex items-center gap-0.5 text-xs text-ink underline underline-offset-2 hover:text-ink-secondary"
-                >
-                  去处理
-                  <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-                </Link>
+                {data.metrics.pending_reviews > 0 ? (
+                  <Link
+                    to="/review"
+                    className="inline-flex items-center gap-0.5 text-xs text-ink underline underline-offset-2 hover:text-ink-secondary"
+                  >
+                    去处理
+                    <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                  </Link>
+                ) : null}
               </div>
               <p className="mono-num mt-1.5 text-2xl font-semibold text-ink">
                 {formatTokens(data.metrics.pending_reviews)}

@@ -9,6 +9,7 @@ import type { PlatformTab } from "./types";
 interface PlatformState {
   tab: PlatformTab;
   keyProjectSlug: string;
+  editTarget: Project | null;
   deleteTarget: Project | null;
   deleteError: string | null;
 }
@@ -16,7 +17,8 @@ interface PlatformState {
 interface PlatformActions {
   setTab: (tab: PlatformTab) => void;
   setKeyProjectSlug: (slug: string) => void;
-  openKeysForProject: (slug: string) => void;
+  requestEdit: (project: Project) => void;
+  cancelEdit: () => void;
   requestDelete: (project: Project) => void;
   cancelDelete: () => void;
   confirmDelete: () => void;
@@ -68,6 +70,7 @@ export function PlatformProvider({
   const [keyProjectSlug, setKeyProjectSlug] = useState(
     selectedProjectSlug || projects[0]?.slug || "",
   );
+  const [editTarget, setEditTarget] = useState<Project | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Project | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
@@ -129,7 +132,7 @@ export function PlatformProvider({
           queryFn: () => api.listProjectKeys(effectiveKeySlug),
         });
       }
-      if (nextTab === "users" && canPlatform) {
+      if (nextTab === "users") {
         await queryClient.prefetchQuery({
           queryKey: ["users"],
           queryFn: () => api.listUsers(),
@@ -139,9 +142,12 @@ export function PlatformProvider({
     });
   };
 
-  const openKeysForProject = (slug: string) => {
-    setKeyProjectSlug(slug);
-    setTab("keys");
+  const requestEdit = (project: Project) => {
+    setEditTarget(project);
+  };
+
+  const cancelEdit = () => {
+    setEditTarget(null);
   };
 
   const requestDelete = (project: Project) => {
@@ -167,13 +173,15 @@ export function PlatformProvider({
         state: {
           tab,
           keyProjectSlug,
+          editTarget,
           deleteTarget,
           deleteError,
         },
         actions: {
           setTab,
           setKeyProjectSlug,
-          openKeysForProject,
+          requestEdit,
+          cancelEdit,
           requestDelete,
           cancelDelete,
           confirmDelete,

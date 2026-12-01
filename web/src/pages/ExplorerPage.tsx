@@ -26,7 +26,7 @@ function ExplorerShell() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-3">
+      <div className="flex min-h-11 flex-wrap items-center justify-between gap-3 border-b border-hairline pb-3">
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-base font-semibold tracking-tight text-ink">工作区</h1>
           {activeRevision ? (

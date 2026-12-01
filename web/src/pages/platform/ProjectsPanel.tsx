@@ -1,19 +1,17 @@
 import { useState } from "react";
-import { Link } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import { CopyableHash } from "@/components/CopyableHash";
 import { EmptyPanel } from "@/components/StateViews";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { useAuth } from "@/lib/auth-context";
 import { formatTokens } from "@/lib/format";
 import { usePlatform } from "./PlatformProvider";
 import { CreateProjectDialog } from "./CreateProjectDialog";
 import { DeleteProjectDialog } from "./DeleteProjectDialog";
+import { EditProjectDialog } from "./EditProjectDialog";
 
 export function ProjectsPanel() {
   const { meta, actions } = usePlatform();
-  const { setSelectedProjectSlug } = useAuth();
   const [createOpen, setCreateOpen] = useState(false);
 
   return (
@@ -55,16 +53,7 @@ export function ProjectsPanel() {
                   </td>
                   <td className="px-3 py-2.5">
                     {project.active_revision_id ? (
-                      <div className="flex items-center gap-2">
-                        <CopyableHash value={project.active_revision_id} />
-                        <Link
-                          to="/revisions/$revisionId"
-                          params={{ revisionId: project.active_revision_id }}
-                          className="text-[11px] text-ink-secondary hover:text-ink underline underline-offset-2"
-                        >
-                          查看
-                        </Link>
-                      </div>
+                      <CopyableHash value={project.active_revision_id} />
                     ) : (
                       <Badge variant="outline" className="border-dashed text-muted-foreground">
                         未激活
@@ -76,20 +65,15 @@ export function ProjectsPanel() {
                   </td>
                   <td className="px-3 py-2.5 text-right">
                     <div className="inline-flex items-center gap-3">
-                      <Link
-                        to="/explorer"
-                        onClick={() => setSelectedProjectSlug(project.slug)}
-                        className="text-xs text-ink underline underline-offset-2"
-                      >
-                        文件
-                      </Link>
                       {meta.canApprove ? (
                         <button
                           type="button"
-                          onClick={() => actions.openKeysForProject(project.slug)}
+                          onClick={() => actions.requestEdit(project)}
+                          title={`编辑项目 ${project.slug}`}
+                          aria-label={`编辑项目 ${project.slug}`}
                           className="text-xs text-ink underline underline-offset-2 cursor-pointer"
                         >
-                          密钥
+                          编辑
                         </button>
                       ) : null}
                       {meta.canPlatform ? (
@@ -113,6 +97,7 @@ export function ProjectsPanel() {
       )}
 
       <CreateProjectDialog open={createOpen} onOpenChange={setCreateOpen} />
+      <EditProjectDialog />
       <DeleteProjectDialog />
     </div>
   );

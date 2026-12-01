@@ -20,13 +20,14 @@ pub fn api_router(state: AppState) -> Router<AppState> {
     use self::dashboard::dashboard;
     use self::keys::{issue_key, list_all_keys, list_keys, revoke_key};
     use self::projects::{
-        create_project, delete_project, list_projects, project_detail, project_file, workspace,
+        create_project, delete_project, list_projects, project_detail, project_file,
+        update_project, workspace,
     };
     use self::revisions::{
         approve_revision, project_revisions, rebase_revision, reject_revision, resolve_revision,
         revision_detail, revision_file,
     };
-    use self::users::{create_user, list_users};
+    use self::users::{change_user_password, create_user, delete_user, list_users, update_user};
 
     let body_limit = state.config.max_upload_bytes.saturating_add(1024 * 1024) as usize;
 
@@ -38,7 +39,9 @@ pub fn api_router(state: AppState) -> Router<AppState> {
         .route("/api/projects", get(list_projects).post(create_project))
         .route(
             "/api/projects/{slug}",
-            get(project_detail).delete(delete_project),
+            get(project_detail)
+                .patch(update_project)
+                .delete(delete_project),
         )
         .route("/api/projects/{slug}/workspace", get(workspace))
         .route("/api/projects/{slug}/file", get(project_file))
@@ -53,6 +56,11 @@ pub fn api_router(state: AppState) -> Router<AppState> {
         .route("/api/revisions/{id}/reject", post(reject_revision))
         .route("/api/revisions/{id}/resolve", post(resolve_revision))
         .route("/api/users", get(list_users).post(create_user))
+        .route(
+            "/api/users/{id}",
+            axum::routing::patch(update_user).delete(delete_user),
+        )
+        .route("/api/users/{id}/password", post(change_user_password))
         .route("/api/{*rest}", any(api_not_found))
         .layer(axum::extract::DefaultBodyLimit::max(body_limit))
         .with_state(state)

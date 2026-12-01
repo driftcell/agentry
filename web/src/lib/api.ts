@@ -126,6 +126,16 @@ export const api = {
     });
   },
 
+  updateProject(
+    slug: string,
+    input: { name: string; description: string; token_budget: number },
+  ): Promise<{ project: Project }> {
+    return request<{ project: Project }>(`/api/projects/${encodeURIComponent(slug)}`, {
+      method: "PATCH",
+      body: JSON.stringify(input),
+    });
+  },
+
   deleteProject(slug: string): Promise<{ deleted: boolean; project: { id: string; slug: string } }> {
     return request<{ deleted: boolean; project: { id: string; slug: string } }>(
       `/api/projects/${encodeURIComponent(slug)}`,
@@ -240,5 +250,32 @@ export const api = {
       method: "POST",
       body: JSON.stringify(input),
     });
+  },
+
+  updateUser(
+    id: string,
+    input: { username: string; display_name: string },
+  ): Promise<{ user: UserRow }> {
+    return request<{ user: UserRow }>(`/api/users/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      body: JSON.stringify(input),
+    });
+  },
+
+  changeUserPassword(
+    id: string,
+    input: { password: string; current_password?: string },
+  ): Promise<{ changed: boolean }> {
+    return request<{ changed: boolean }>(`/api/users/${encodeURIComponent(id)}/password`, {
+      method: "POST",
+      body: JSON.stringify(input),
+    });
+  },
+
+  deleteUser(id: string): Promise<{ deleted: boolean; user: { id: string; username: string } }> {
+    return request<{ deleted: boolean; user: { id: string; username: string } }>(
+      `/api/users/${encodeURIComponent(id)}`,
+      { method: "DELETE" },
+    );
   },
 };
