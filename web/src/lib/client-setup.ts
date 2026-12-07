@@ -1,104 +1,48 @@
-import type { Scope } from "./types";
-
 export type ClientKind = "claude-code" | "opencode";
-export type EndpointMode = "fixed-read" | "slug-read" | "fixed-admin" | "slug-admin";
+export type ClientAccess = "client" | "admin";
 
 export interface ClientSetupInput {
   origin: string;
-  projectSlug: string;
-  mode: EndpointMode;
-  scopes: Scope[];
-  includeProjectHeader?: boolean;
+  projectSlug?: string | null;
+  access: ClientAccess;
   serverName?: string;
 }
 
 export interface ClientSetupResult {
-  allowed: boolean;
-  errorReason: string | null;
   url: string;
-  requiredScopes: Scope[];
   claudeJson: string;
   claudeCli: string;
   opencodeJson: string;
 }
 
-export function hasAdminScope(scopes: readonly Scope[]): boolean {
-  return scopes.some((scope) => scope.startsWith("admin:"));
-}
-
-export function requiredScopesForMode(mode: EndpointMode): Scope[] {
-  if (mode === "fixed-read" || mode === "slug-read") {
-    return ["mcp:read"];
-  }
-  return ["admin:propose", "admin:activate"];
-}
-
-export function buildMcpUrl(origin: string, mode: EndpointMode, projectSlug: string): string {
+export function buildMcpUrl(
+  origin: string,
+  access: ClientAccess,
+  projectSlug?: string | null,
+): string {
   const base = origin.replace(/\/+$/, "");
-  const encodedSlug = encodeURIComponent(projectSlug);
-  switch (mode) {
-    case "fixed-read":
-      return `${base}/mcp`;
-    case "slug-read":
-      return `${base}/mcp/projects/${encodedSlug}`;
-    case "fixed-admin":
-      return `${base}/admin/mcp`;
-    case "slug-admin":
-      return `${base}/admin/mcp/projects/${encodedSlug}`;
-  }
+  const endpoint = access === "admin" ? "/admin/mcp" : "/mcp";
+  const slug = projectSlug?.trim();
+  return slug ? `${base}${endpoint}/projects/${encodeURIComponent(slug)}` : `${base}${endpoint}`;
 }
 
 export function generateClientSetup(input: ClientSetupInput): ClientSetupResult {
-  const isAdminMode = input.mode === "fixed-admin" || input.mode === "slug-admin";
-  const requiredScopes = requiredScopesForMode(input.mode);
-  const url = buildMcpUrl(input.origin, input.mode, input.projectSlug);
-
-  if (isAdminMode && !hasAdminScope(input.scopes)) {
-    return {
-      allowed: false,
-      errorReason: "所选 Scope 不包含任何 admin:* 权限，禁止生成越权的 /admin/mcp 管理端接入配置。",
-      url,
-      requiredScopes,
-      claudeJson: "",
-      claudeCli: "",
-      opencodeJson: "",
-    };
-  }
-
-  if (!isAdminMode && !input.scopes.includes("mcp:read")) {
-    return {
-      allowed: false,
-      errorReason: "所选 Scope 不包含 mcp:read，无法生成只读 /mcp 入口配置。",
-      url,
-      requiredScopes,
-      claudeJson: "",
-      claudeCli: "",
-      opencodeJson: "",
-    };
-  }
+  const projectSlug = input.projectSlug?.trim() || null;
+  const url = buildMcpUrl(input.origin, input.access, projectSlug);
+  const isAdmin = input.access === "admin";
 
   const rawServerName =
     input.serverName?.trim() ||
-    (input.mode === "slug-read"
-      ? `agentry-${input.projectSlug}`
-      : input.mode === "slug-admin"
-        ? `agentry-${input.projectSlug}-admin`
-        : isAdminMode
-          ? "agentry-admin"
-          : "agentry");
+    (projectSlug
+      ? `agentry-${projectSlug}${isAdmin ? "-admin" : ""}`
+      : isAdmin
+        ? "agentry-admin"
+        : "agentry");
   const serverName = rawServerName.replace(/[^a-zA-Z0-9_-]/g, "-") || "agentry";
 
-  const useHeader =
-    (input.mode === "fixed-read" || input.mode === "fixed-admin") &&
-    Boolean(input.includeProjectHeader) &&
-    input.projectSlug.trim().length > 0;
-
-  const claudeHeaders: Record<string, string> = {
+  const claudeHeaders = {
     Authorization: "Bearer ${AGENTRY_API_KEY}",
   };
-  if (useHeader) {
-    claudeHeaders["X-MCP-Project"] = input.projectSlug;
-  }
 
   const claudeJson = JSON.stringify(
     {
@@ -115,16 +59,9 @@ export function generateClientSetup(input: ClientSetupInput): ClientSetupResult 
   );
 
   const cliHeaderArgs = Object.entries(claudeHeaders)
-    .map(([k, v]) => `--header "${k}: ${v}"`)
+    .map(([key, value]) => `--header "${key}: ${value}"`)
     .join(" ");
   const claudeCli = `claude mcp add --transport http ${serverName} ${url} ${cliHeaderArgs}`;
-
-  const opencodeHeaders: Record<string, string> = {
-    Authorization: "Bearer {env:AGENTRY_API_KEY}",
-  };
-  if (useHeader) {
-    opencodeHeaders["X-MCP-Project"] = input.projectSlug;
-  }
 
   const opencodeJson = JSON.stringify(
     {
@@ -133,7 +70,9 @@ export function generateClientSetup(input: ClientSetupInput): ClientSetupResult 
         [serverName]: {
           type: "remote",
           url,
-          headers: opencodeHeaders,
+          headers: {
+            Authorization: "Bearer {env:AGENTRY_API_KEY}",
+          },
           enabled: true,
         },
       },
@@ -143,10 +82,7 @@ export function generateClientSetup(input: ClientSetupInput): ClientSetupResult 
   );
 
   return {
-    allowed: true,
-    errorReason: null,
     url,
-    requiredScopes,
     claudeJson,
     claudeCli,
     opencodeJson,

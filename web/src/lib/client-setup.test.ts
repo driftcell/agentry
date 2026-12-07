@@ -2,26 +2,31 @@ import { describe, expect, test } from "bun:test";
 import { generateClientSetup } from "@/lib/client-setup";
 
 describe("client-setup generator", () => {
-  test("blocks admin endpoint snippets when scopes lack admin:* permissions", () => {
+  test("generates an all-project client configuration by default", () => {
+    const res = generateClientSetup({
+      origin: "https://registry.example.com/",
+      access: "client",
+    });
+
+    expect(res.url).toBe("https://registry.example.com/mcp");
+
+    const parsedClaude = JSON.parse(res.claudeJson) as {
+      mcpServers: Record<string, { url: string; headers: Record<string, string> }>;
+    };
+    expect(parsedClaude.mcpServers.agentry?.url).toBe("https://registry.example.com/mcp");
+    expect(parsedClaude.mcpServers.agentry?.headers).toEqual({
+      Authorization: "Bearer ${AGENTRY_API_KEY}",
+    });
+    expect(res.claudeJson).not.toContain("X-MCP-Project");
+  });
+
+  test("uses the project endpoint and project-specific name for client access", () => {
     const res = generateClientSetup({
       origin: "https://registry.example.com",
       projectSlug: "alpha",
-      mode: "fixed-admin",
-      scopes: ["mcp:read"],
+      access: "client",
     });
-    expect(res.allowed).toBe(false);
-    expect(res.claudeJson).toBe("");
-    expect(res.opencodeJson).toBe("");
-  });
 
-  test("generates project-slug read configuration with safe env placeholders", () => {
-    const res = generateClientSetup({
-      origin: "https://registry.example.com/",
-      projectSlug: "alpha",
-      mode: "slug-read",
-      scopes: ["mcp:read"],
-    });
-    expect(res.allowed).toBe(true);
     expect(res.url).toBe("https://registry.example.com/mcp/projects/alpha");
 
     const parsedClaude = JSON.parse(res.claudeJson) as {
@@ -38,19 +43,26 @@ describe("client-setup generator", () => {
       mcp: Record<string, { type: string; url: string }>;
     };
     expect(parsedOpenCode.mcp["agentry-alpha"]?.type).toBe("remote");
+    expect(parsedOpenCode.mcp["agentry-alpha"]?.url).toBe(
+      "https://registry.example.com/mcp/projects/alpha",
+    );
   });
 
-  test("includes X-MCP-Project header on fixed endpoints when requested", () => {
-    const res = generateClientSetup({
+  test("generates all-project and project-specific admin endpoints", () => {
+    const allProjects = generateClientSetup({
+      origin: "http://localhost:8080",
+      access: "admin",
+    });
+    expect(allProjects.url).toBe("http://localhost:8080/admin/mcp");
+    expect(allProjects.claudeCli).toContain(" agentry-admin http://localhost:8080/admin/mcp ");
+
+    const project = generateClientSetup({
       origin: "http://localhost:8080",
       projectSlug: "beta",
-      mode: "fixed-admin",
-      scopes: ["mcp:read", "admin:propose"],
-      includeProjectHeader: true,
+      access: "admin",
     });
-    expect(res.allowed).toBe(true);
-    expect(res.url).toBe("http://localhost:8080/admin/mcp");
-    expect(res.claudeJson).toContain('"X-MCP-Project": "beta"');
-    expect(res.claudeCli).toContain('--header "X-MCP-Project: beta"');
+    expect(project.url).toBe("http://localhost:8080/admin/mcp/projects/beta");
+    expect(project.claudeJson).toContain('"agentry-beta-admin"');
+    expect(project.opencodeJson).not.toContain("X-MCP-Project");
   });
 });

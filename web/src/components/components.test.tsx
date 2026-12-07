@@ -61,7 +61,7 @@ describe("Base UI & workbench components", () => {
     expect(selected).toEqual(["skills/reviewer/SKILL.md"]);
   });
 
-  test("ClientSetupHelper disables admin endpoint modes until an admin scope is selected", () => {
+  test("ClientSetupHelper offers client and admin access without scope selection", () => {
     const projects: Project[] = [
       {
         id: "11111111-1111-1111-1111-111111111111",
@@ -72,17 +72,19 @@ describe("Base UI & workbench components", () => {
         active_revision_id: null,
       },
     ];
-    render(<ClientSetupHelper projects={projects} defaultProjectSlug="default" />);
+    render(<ClientSetupHelper projects={projects} />);
 
-    const fixedAdminBtn = screen.getByRole("button", { name: /标准管理/i });
-    expect((fixedAdminBtn as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByText("全部项目")).toBeDefined();
+    expect(screen.queryByText("密钥权限 (Scopes)")).toBeNull();
+    expect(screen.queryByRole("button", { name: "admin:propose" })).toBeNull();
+    expect(screen.getByText(/地址：.*\/mcp$/)).toBeDefined();
 
-    const proposeScopeBtn = screen.getByRole("button", { name: "admin:propose" });
-    fireEvent.click(proposeScopeBtn);
-    expect((fixedAdminBtn as HTMLButtonElement).disabled).toBe(false);
+    const adminButton = screen.getByRole("button", { name: /管理员权限/ });
+    expect((adminButton as HTMLButtonElement).disabled).toBe(false);
 
-    fireEvent.click(fixedAdminBtn);
-    expect(screen.getByText(/地址：.*\/admin\/mcp/)).toBeDefined();
+    fireEvent.click(adminButton);
+    expect(screen.getByText(/地址：.*\/admin\/mcp$/)).toBeDefined();
+    expect(adminButton.getAttribute("aria-pressed")).toBe("true");
   });
 
   test("ConfirmDialog invokes onConfirm through Base UI Dialog", () => {
